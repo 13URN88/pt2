@@ -20,7 +20,7 @@ ob_start();
             <div class="col">
                 <h5 class="mb-0">
                     <i class="bi bi-pencil-square text-primary me-2"></i>
-                    Customer Form
+                    <?= isset($acustomer) ? 'Edit Customer' : 'Customer Form' ?>
                 </h5>
                 <small class="text-muted">Fill in the details of a customer</small>
             </div>
@@ -32,37 +32,41 @@ ob_start();
 
         <hr>
 
-        <form action="" method="post" class="needs-validation" novalidate>
+        <form action="<?= BASE_URL ?>customercontroller/<?= isset($acustomer) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
+            <?php if (isset($acustomer)): ?>
+                <input type="hidden" name="original_customer_num" value="<?= htmlspecialchars($originalCustomerNum ?? $acustomer['fld_customer_num']) ?>">
+            <?php endif; ?>
 
             <div class="row g-3">
 
                 <div class="col-md-3">
                     <label for="customer_num" class="form-label">Customer ID <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="customer_num" id="customer_num" type="text" class="form-control" placeholder="Enter Customer ID" value="" required>
+                    <input name="customer_num" id="customer_num" type="text" class="form-control" placeholder="Enter Customer ID" value="<?= htmlspecialchars($acustomer['fld_customer_num'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="customer_name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="customer_name" id="customer_name" type="text" class="form-control" placeholder="Enter Customer Name" value="" required>
+                    <input name="customer_name" id="customer_name" type="text" class="form-control" placeholder="Enter Customer Name" value="<?= htmlspecialchars($acustomer['fld_customer_name'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="customer_gender" class="form-label">Gender <span class="text-danger" aria-hidden="true">*</span></label>
                     <select name="customer_gender" id="customer_gender" class="form-select" required>
                         <option value="">Select Gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
+                        <?php foreach (['Male', 'Female'] as $gender): ?>
+                            <option value="<?= htmlspecialchars($gender) ?>" <?= (($acustomer['fld_customer_gender'] ?? '') === $gender) ? 'selected' : '' ?>><?= htmlspecialchars($gender) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
                 <div class="col-md-3">
                     <label for="customer_phone" class="form-label">Phone Number <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="customer_phone" id="customer_phone" type="text" class="form-control" placeholder="Enter Phone Number" value="" required>
+                    <input name="customer_phone" id="customer_phone" type="text" class="form-control" placeholder="Enter Phone Number" value="<?= htmlspecialchars($acustomer['fld_customer_phone'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="register_date" class="form-label">Register Date <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="register_date" id="register_date" type="date" class="form-control" placeholder="Select Register Date" value="" required>
+                    <input name="register_date" id="register_date" type="date" class="form-control" value="<?= htmlspecialchars($acustomer['fld_customer_register_date'] ?? '') ?>" required>
                 </div>
 
             </div>
@@ -70,8 +74,8 @@ ob_start();
             <hr class="mt-4 mb-3">
 
             <div>
-                <button type="submit" name="create" class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i>Create
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i><?= isset($acustomer) ? 'Update' : 'Create' ?>
                 </button>
 
                 <button type="reset" class="btn btn-secondary">
@@ -97,7 +101,7 @@ ob_start();
             </div>
 
             <div class="col-auto">
-                <span class="badge bg-success">Total: 1 items</span>
+                <span class="badge bg-success">Total: <?= count($customers ?? []) ?> items</span>
             </div>
         </div>
 
@@ -119,26 +123,29 @@ ob_start();
 
                 <tbody>
 
-                    <tr>
-                        <td>C001</td>
-                        <td>John Doe</td>
-                        <td>Male</td>
-                        <td>012-3456789</td>
-                        <td>01-01-2026</td>
-                        <td>
-                            <a href="#" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-
-                            <a href="#" class="btn btn-sm btn-danger">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td colspan="6" class="text-center">No customers found</td>
-                    </tr>
+                    <?php if (!empty($customers)): ?>
+                        <?php foreach ($customers as $customer): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($customer['fld_customer_num']) ?></td>
+                                <td><?= htmlspecialchars($customer['fld_customer_name']) ?></td>
+                                <td><?= htmlspecialchars($customer['fld_customer_gender']) ?></td>
+                                <td><?= htmlspecialchars($customer['fld_customer_phone']) ?></td>
+                                <td><?= htmlspecialchars($customer['fld_customer_register_date']) ?></td>
+                                <td>
+                                    <a href="<?= BASE_URL ?>customercontroller/edit/<?= rawurlencode($customer['fld_customer_num']) ?>" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="<?= BASE_URL ?>customercontroller/delete/<?= rawurlencode($customer['fld_customer_num']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this customer?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" class="text-center">No customers found</td>
+                        </tr>
+                    <?php endif; ?>
 
                 </tbody>
 

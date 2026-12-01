@@ -20,7 +20,7 @@ ob_start();
             <div class="col">
                 <h5 class="mb-0">
                     <i class="bi bi-pencil-square text-primary me-2"></i>
-                    Staff Form
+                    <?= isset($astaff) ? 'Edit Staff' : 'Staff Form' ?>
                 </h5>
                 <small class="text-muted">Fill in the details of a staff member</small>
             </div>
@@ -32,28 +32,31 @@ ob_start();
 
         <hr>
 
-        <form action="" method="post" class="needs-validation" novalidate>
+        <form action="<?= BASE_URL ?>staffcontroller/<?= isset($astaff) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
+            <?php if (isset($astaff)): ?>
+                <input type="hidden" name="original_staff_num" value="<?= htmlspecialchars($originalStaffNum ?? $astaff['fld_staff_num']) ?>">
+            <?php endif; ?>
 
             <div class="row g-3">
 
                 <div class="col-md-3">
                     <label for="staff_num" class="form-label">Staff ID <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="staff_num" id="staff_num" type="text" class="form-control" placeholder="Enter Staff ID" value="" required>
+                    <input name="staff_num" id="staff_num" type="text" class="form-control" placeholder="Enter Staff ID" value="<?= htmlspecialchars($astaff['fld_staff_num'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="staff_name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="staff_name" id="staff_name" type="text" class="form-control" placeholder="Enter Staff Name" value="" required>
+                    <input name="staff_name" id="staff_name" type="text" class="form-control" placeholder="Enter Staff Name" value="<?= htmlspecialchars($astaff['fld_staff_name'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="staff_phone" class="form-label">Phone <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="staff_phone" id="staff_phone" type="text" class="form-control" placeholder="Enter Phone Number" value="" required>
+                    <input name="staff_phone" id="staff_phone" type="text" class="form-control" placeholder="Enter Phone Number" value="<?= htmlspecialchars($astaff['fld_staff_phone'] ?? '') ?>" required>
                 </div>
 
                 <div class="col-md-3">
                     <label for="staff_email" class="form-label">Email <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input name="staff_email" id="staff_email" type="email" class="form-control" placeholder="Enter Email Address" value="" required>
+                    <input name="staff_email" id="staff_email" type="email" class="form-control" placeholder="Enter Email Address" value="<?= htmlspecialchars($astaff['fld_staff_email'] ?? '') ?>" required>
                 </div>
 
             </div>
@@ -61,8 +64,8 @@ ob_start();
             <hr class="mt-4 mb-3">
 
             <div>
-                <button type="submit" name="create" class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i>Create
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i><?= isset($astaff) ? 'Update' : 'Create' ?>
                 </button>
 
                 <button type="reset" class="btn btn-secondary">
@@ -88,7 +91,7 @@ ob_start();
             </div>
 
             <div class="col-auto">
-                <span class="badge bg-success">Total: 1 items</span>
+                <span class="badge bg-success">Total: <?= count($staffs ?? []) ?> items</span>
             </div>
         </div>
 
@@ -109,42 +112,28 @@ ob_start();
 
                 <tbody>
 
-                    <tr>
-                        <td>S001</td>
-                        <td>Jane Smith</td>
-                        <td>019-8765432</td>
-                        <td>janesmith@example.com</td>
-                        <td>
-                            <a href="#" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-
-                            <a href="#" class="btn btn-sm btn-danger">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-
-                    <tr>
-                        <td>S001</td>
-                        <td>Karim Adeni</td>
-                        <td>019-8765632</td>
-                        <td>kadeni@example.com</td>
-                        <td>
-                            <a href="#" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-
-                            <a href="#" class="btn btn-sm btn-danger">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td colspan="5" class="text-center">No staff members found</td>
-                    </tr>
+                    <?php if (!empty($staffs)): ?>
+                        <?php foreach ($staffs as $staff): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($staff['fld_staff_num']) ?></td>
+                                <td><?= htmlspecialchars($staff['fld_staff_name']) ?></td>
+                                <td><?= htmlspecialchars($staff['fld_staff_phone']) ?></td>
+                                <td><?= htmlspecialchars($staff['fld_staff_email']) ?></td>
+                                <td>
+                                    <a href="<?= BASE_URL ?>staffcontroller/edit/<?= rawurlencode($staff['fld_staff_num']) ?>" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="<?= BASE_URL ?>staffcontroller/delete/<?= rawurlencode($staff['fld_staff_num']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this staff member?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="5" class="text-center">No staff members found</td>
+                        </tr>
+                    <?php endif; ?>
 
                 </tbody>
 

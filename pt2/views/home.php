@@ -287,7 +287,7 @@ ob_start();
          <!--Products-->
         <div class="col-md-3">
             <div class="border rounded p-3 h-100">
-                <a href="Products.php" class="btn btn-primary">
+                <a href="<?= BASE_URL ?>productcontroller/" class="btn btn-primary">
                     <i class="bi bi-box-seam me-2"></i>Our Products
                 </a>
             </div>
@@ -296,7 +296,7 @@ ob_start();
         <!-- Order Now-->
         <div class="col-md-3">
             <div class="border rounded p-3 h-100">
-                <a href="Orders.php" class="btn btn-primary">
+                <a href="<?= BASE_URL ?>ordercontroller/" class="btn btn-primary">
                     <i class="bi bi-box-seam me-2"></i>Order Now!
                 </a>
             </div>
@@ -305,7 +305,7 @@ ob_start();
         <!-- Staffs -->
         <div class="col-md-3">
             <div class="border rounded p-3 h-100">
-                <a href="Staffs.php" class="btn btn-primary">
+                <a href="<?= BASE_URL ?>staffcontroller/" class="btn btn-primary">
                     <i class="bi bi-box-seam me-2"></i>View Staffs
                 </a>
             </div>
@@ -314,7 +314,7 @@ ob_start();
         <!--Customer-->
         <div class="col-md-3">
             <div class="border rounded p-3 h-100">
-                <a href="Customers.php" class="btn btn-primary">
+                <a href="<?= BASE_URL ?>customercontroller/" class="btn btn-primary">
                     <i class="bi bi-box-seam me-2"></i>Customers
                 </a>
             </div>
